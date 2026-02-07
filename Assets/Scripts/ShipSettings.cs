@@ -18,11 +18,23 @@ public class ShipSettings : ScriptableObject
 
     public float yawAmount = 20f;     // YENİ: Burnunu nə qədər çevirsin (Drift)
 
-    [Header("Boost & Airbrake")]
-    public float boostMultiplier = 2f;      // Sürət neçə qat artsın
-    public float airbrakeMultiplier = 0.5f; // Sürət neçə qat azalsın
-    public float normalFOV = 60f;           // Standart kamera bucağı
-    public float boostFOV = 80f;            // Boost zamanı FOV
-    public float airbrakeFOV = 50f;         // Əyləc zamanı FOV
-    public float fovTransitionSpeed = 5f;   // Keçid yumşaqlığı
+    [Header("Boost & Airbrake Effects")]
+    // Sürət dəyişimi
+    public float boostMultiplier = 2f;
+    public float airbrakeMultiplier = 0.5f;
+
+    [Header("Visual Effects (FOV & Scale)")]
+    public float fovTransitionSpeed = 5f;   // Bütün effektlərin keçid yumşaqlığı
+
+    // Kamera Bucağı (FOV)
+    public float normalFOV = 60f;
+    public float boostFOV = 80f;            // Uzaqlaşma hissi
+    public float airbrakeFOV = 50f;         // Yaxınlaşma hissi
+
+    // GƏMİ MİQYASI (Scale) - YENİ HİSSƏ
+    public float normalScale = 1f;          // Öz ölçüsü
+    public float boostScale = 0.85f;        // Boostda bir az balacalaşsın (məs: 85%)
+    public float airbrakeScale = 1.05f;     // Əyləcdə bir az böyüsün (məs: 105%) - istəyə bağlı
+                                            // ShipSettings.cs içində ən sona:
+    [HideInInspector] public float targetScaleMultCurrent = 1f; // Scriptlər arası əlaqə üçün
 }

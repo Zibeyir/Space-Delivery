@@ -2,46 +2,95 @@
 
 public class ShipEffects : MonoBehaviour
 {
-    [Header("Dependencies")]
-    public ShipController controller;
-    public Camera mainCamera;
-    public ShipSettings settings;
+    [Header("References")]
+    public ShipController shipController; // Əsas hərəkət scripti
+    public Transform shipModel;           // Balacalaşacaq gəmi modeli
+    public Camera mainCamera;             // FOV dəyişəcək kamera
+    public ShipSettings settings;         // Ayarlar faylı
 
+    // Hədəf dəyərlər (Hara çatmaq istəyirik?)
     private float targetFOV;
-    private float targetSpeedMultiplier = 1f;
+    private float targetSpeedMult = 1f;
+    private Vector3 targetScaleVec;
+
+    // Gəminin oyun başlayandakı orijinal ölçüsünü yadda saxlayırıq
+    private Vector3 initialScale;
 
     void Start()
     {
-        if (settings != null) targetFOV = settings.normalFOV;
+        // Başlanğıc dəyərləri təyin edirik
+        if (settings != null)
+        {
+            targetFOV = settings.normalFOV;
+            targetSpeedMult = 1f;
+            targetScaleVec = Vector3.one * settings.normalScale;
+        }
+
+        if (shipModel != null)
+        {
+            initialScale = shipModel.localScale;
+            // Əgər normalScale 1-dən fərqlidirsə, başlanğıcda tətbiq edirik
+            shipModel.localScale = initialScale * settings.normalScale;
+        }
+
+        if (mainCamera != null && settings != null)
+        {
+            mainCamera.fieldOfView = settings.normalFOV;
+        }
     }
 
     void Update()
     {
-        if (settings == null || mainCamera == null || controller == null) return;
+        if (settings == null) return;
 
-        // Yumşaq keçidlər (Senior Approach)
-        mainCamera.fieldOfView = Mathf.Lerp(mainCamera.fieldOfView, targetFOV, Time.deltaTime * settings.fovTransitionSpeed);
+        float smoothTime = Time.deltaTime * settings.fovTransitionSpeed;
 
-        // Controller-ə yeni sürət rəqəmini göndəririk
-        float currentMult = Mathf.Lerp(controller.GetSpeedMultiplier(), targetSpeedMultiplier, Time.deltaTime * settings.fovTransitionSpeed);
-        controller.SetSpeedMultiplier(currentMult);
+        // 1. KAMERA FOV (Yumşaq keçid)
+        if (mainCamera != null)
+        {
+            mainCamera.fieldOfView = Mathf.Lerp(mainCamera.fieldOfView, targetFOV, smoothTime);
+        }
+
+        // 2. GƏMİ SCALE (Yumşaq keçid - YENİ!)
+        if (shipModel != null)
+        {
+            // Orijinal ölçünü hədəf miqyasla vururuq
+            Vector3 finalTargetScale = initialScale * settings.targetScaleMultCurrent;
+            shipModel.localScale = Vector3.Lerp(shipModel.localScale, finalTargetScale, smoothTime);
+        }
+
+        // 3. SÜRƏT MƏLUMATINI ANA SCRİPTƏ ÖTÜRMƏK
+        if (shipController != null)
+        {
+            // Hazırkı sürət çarpanını yavaş-yavaş hədəfə çatdırırıq
+            float currentMult = Mathf.Lerp(shipController.GetSpeedMultiplier(), targetSpeedMult, smoothTime);
+            shipController.SetSpeedMultiplier(currentMult);
+        }
     }
 
+    // --- UI DÜYMƏLƏRİNİN ÇAĞIRACAĞI FUNKSİYALAR ---
+
+    // Boost düyməsi basılanda
     public void ActivateBoost()
     {
         targetFOV = settings.boostFOV;
-        targetSpeedMultiplier = settings.boostMultiplier;
+        targetSpeedMult = settings.boostMultiplier;
+        settings.targetScaleMultCurrent = settings.boostScale; // Hədəf: Balaca ölçü
     }
 
+    // Airbrake düyməsi basılanda
     public void ActivateAirbrake()
     {
         targetFOV = settings.airbrakeFOV;
-        targetSpeedMultiplier = settings.airbrakeMultiplier;
+        targetSpeedMult = settings.airbrakeMultiplier;
+        settings.targetScaleMultCurrent = settings.airbrakeScale; // Hədəf: Böyük ölçü
     }
 
+    // Düymələr buraxılanda (Normallaşma)
     public void DeactivateAll()
     {
         targetFOV = settings.normalFOV;
-        targetSpeedMultiplier = 1f;
+        targetSpeedMult = 1f;
+        settings.targetScaleMultCurrent = settings.normalScale; // Hədəf: Normal ölçü
     }
 }

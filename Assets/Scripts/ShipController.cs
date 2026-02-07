@@ -19,6 +19,8 @@ public class ShipController : MonoBehaviour
     private float targetFOV;
 
     private float externalSpeedMultiplier = 1f;
+
+
     void Start()
     {
         targetFOV = settings.normalFOV;
@@ -80,10 +82,11 @@ public class ShipController : MonoBehaviour
         float turnAmount = currentSteerInput * settings.steeringSpeed * Time.deltaTime;
         transform.Rotate(0, turnAmount, 0);
 
+        float finalSpeed = settings.forwardSpeed * externalSpeedMultiplier;
         // 3. HƏRƏKƏT
         // Parent döndüyü üçün, "Forward" artıq diaqonaldir.
         // Gəmi burnu hara baxırsa, ora da gedir.
-        transform.Translate(Vector3.forward * settings.forwardSpeed * Time.deltaTime);
+        transform.Translate(Vector3.forward * finalSpeed * Time.deltaTime);
 
         // 4. CHILD ROTASİYASI (VİZUAL TILT)
         // Bu sadəcə "Bank Angle" (yana yatmaq) effekti üçündür.
