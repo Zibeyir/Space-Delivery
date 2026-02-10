@@ -20,3 +20,24 @@ MonoBehaviour:
   tiltAmount: 49
   tiltSpeed: 3.1
   yawAmount: 100
+  boostMultiplier: 2
+  airbrakeMultiplier: 0.5
+  fovTransitionSpeed: 5
+  normalFOV: 60
+  boostFOV: 80
+  airbrakeFOV: 50
+  normalScale: 1
+  boostScale: 0.85
+  airbrakeScale: 1.05
+  targetScaleMultCurrent: 1
+  detectionRange: 1000
+  detectionAngle: 200
+  missileSpeed: 200
+  missileTurnSpeed: 5
+  missileSpiralSpeed: 10
+  missileSpiralRadius: 0.5
+  missileLifeTime: 5
+  enemyCount: 30
+  deliveryCount: 13
+  spawnAreaSize: {x: 1000, y: 35, z: 5000}
+  spawnCenterOffset: {x: 500, y: 20, z: 500}
