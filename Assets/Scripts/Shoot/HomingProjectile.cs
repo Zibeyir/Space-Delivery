@@ -5,11 +5,11 @@ public class HomingProjectile : MonoBehaviour
     [Header("Settings")]
     public float speed = 20f;
     public float turnSpeed = 5f;
-    public float spiralSpeed = 10f; // Spiral fırlanma sürəti
-    public float spiralRadius = 0.5f; // Spiralın genişliyi
+    public float spiralSpeed = 10f;
+    public float spiralRadius = 0.5f;
 
     [Header("Visuals")]
-    public Transform visualModel; // Raketin qrafik modeli (Child object)
+    public Transform visualModel;
 
     private Transform target;
     private TargetType myType;
@@ -19,39 +19,56 @@ public class HomingProjectile : MonoBehaviour
         target = newTarget;
         myType = type;
 
-        // Ayarları tətbiq edirik
         this.speed = settings.missileSpeed;
         this.turnSpeed = settings.missileTurnSpeed;
         this.spiralSpeed = settings.missileSpiralSpeed;
         this.spiralRadius = settings.missileSpiralRadius;
 
-        //Destroy(gameObject, settings.missileLifeTime);
+        // Əgər başlanğıcdan hədəf yoxdursa (Kor atış), 2 saniyə sonra özünü yox etsin
+        if (target == null)
+        {
+            Destroy(gameObject, 2f);
+        }
     }
 
     void Update()
     {
-        // 1. Əgər hədəf yoxdursa, raket özünü məhv etsin (Bouncing problemini həll edir)
+        float moveDistance = speed * Time.deltaTime;
+
+        // --- 1. SPIRAL VİZUAL EFFEKT (HƏMİŞƏ İŞLƏSİN) ---
+        // Bunu ən yuxarı qoyduq ki, target null olsa belə fırlansın
+        if (visualModel != null)
+        {
+            float x = Mathf.Cos(Time.time * spiralSpeed) * spiralRadius;
+            float y = Mathf.Sin(Time.time * spiralSpeed) * spiralRadius;
+            visualModel.localPosition = new Vector3(x, y, 0);
+        }
+
+        // --- 2. HƏDƏF YOXDURSA (DÜZ UÇSUN) ---
         if (target == null)
         {
-            transform.Translate(Vector3.forward * speed * Time.deltaTime);
-            Destroy(gameObject, 2); // 0.5 saniyəyə yox olsun
+            // Sadəcə irəli uçur (sanki sonsuzluqda bir hədəf var)
+            transform.Translate(Vector3.forward * moveDistance);
+            Destroy(gameObject, 2f);
+
+            // Burda Destroy yazmağa ehtiyac yoxdur, Initialize-da yazdıq.
+            // Əgər hədəf yolda ölübsə, raket düz gedib yox olacaq.
+            // (Mid-air explosion üçün əlavə timer yaza bilərik, amma indilik sadə qalsın)
             return;
         }
 
-        // --- HESABLAMALAR ---
+        // --- 3. HƏDƏF VARSA (HOMING) ---
+
         float distanceToTarget = Vector3.Distance(transform.position, target.position);
-        float moveDistance = speed * Time.deltaTime;
 
         // --- ORBIT FIX 1: DYNAMIC TURN SPEED ---
-        // Əgər hədəfə 15 metrdən az qalıbsa, dönmə sürətini 5 qat artır!
         float currentTurnSpeed = turnSpeed;
         if (distanceToTarget < 30f)
         {
             currentTurnSpeed = turnSpeed * 5f;
         }
 
-        // --- ORBIT FIX 2: HIT RADIUS ARTIRILDI ---
-        // Əvvəl 3f idi, indi 5f etdik. Və ya əgər bu kadrda içindən keçəcəksə (Predictive).
+        // --- ORBIT FIX 2: HIT RADIUS ---
         if (distanceToTarget <= moveDistance || distanceToTarget < 7f)
         {
             HitTarget();
@@ -59,8 +76,6 @@ public class HomingProjectile : MonoBehaviour
         }
 
         // --- HƏRƏKƏT KODLARI ---
-
-        // Hədəfə doğru dönmə (Yeni currentTurnSpeed ilə)
         Vector3 direction = (target.position - transform.position).normalized;
         if (direction != Vector3.zero)
         {
@@ -68,35 +83,28 @@ public class HomingProjectile : MonoBehaviour
             transform.rotation = Quaternion.Slerp(transform.rotation, lookRotation, Time.deltaTime * currentTurnSpeed);
         }
 
-        // İrəli hərəkət
         transform.Translate(Vector3.forward * moveDistance);
-
-        // Spiral Vizual Effekt
-        if (visualModel != null)
-        {
-            float x = Mathf.Cos(Time.time * spiralSpeed) * spiralRadius;
-            float y = Mathf.Sin(Time.time * spiralSpeed) * spiralRadius;
-            visualModel.localPosition = new Vector3(x, y, 0);
-        }
     }
 
     void HitTarget()
     {
-        //Destroy(this.gameObject);
-        Target targetScript = target.GetComponent<Target>();
-        target = null;
-
-        if (targetScript != null && targetScript.targetType == myType)
+        if (target != null)
         {
-            targetScript.OnHit(gameObject);
+            Target targetScript = target.GetComponent<Target>();
+            // target = null; // Bunu sildim ki, reference itməsin (OnHit üçün lazımdır)
+
+            if (targetScript != null && targetScript.targetType == myType)
+            {
+                targetScript.OnHit(gameObject);
+            }
         }
-        // Raket özünü yox edir
-        //Destroy(gameObject);
+
+        // Raket dəyən kimi dərhal yox olsun (partlayış effektini OnDestroy çağıracaq)
+        Destroy(gameObject);
     }
 
     private void OnDestroy()
     {
-        if(GameManager.Instance) GameManager.Instance.InstantiateParticle(transform.position, myType);
-
+        if (GameManager.Instance) GameManager.Instance.InstantiateParticle(transform.position, myType);
     }
 }

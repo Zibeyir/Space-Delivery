@@ -18,8 +18,9 @@ public class ShipWeaponController : MonoBehaviour
 
     void Start()
     {
-        //if (fireButton != null)
-        //    fireButton.onClick.AddListener(FireWeapon);
+        // Button varsa qoş
+        if (fireButton != null)
+            fireButton.onClick.AddListener(FireWeapon);
     }
 
     void Update()
@@ -32,11 +33,12 @@ public class ShipWeaponController : MonoBehaviour
     {
         Target lockedTarget = detector.GetLockedTarget();
 
+        // 1. HƏDƏF VARSA (Ağıllı Atəş)
         if (lockedTarget != null)
         {
             GameObject prefabToSpawn = null;
 
-            // Hədəfin tipinə görə uyğun raket seçirik
+            // Hədəfin tipinə görə raket seçirik
             if (lockedTarget.targetType == TargetType.Enemy)
                 prefabToSpawn = missilePrefab;
             else if (lockedTarget.targetType == TargetType.DeliveryZone)
@@ -47,13 +49,21 @@ public class ShipWeaponController : MonoBehaviour
                 GameObject proj = Instantiate(prefabToSpawn, firePoint.position, firePoint.rotation);
                 HomingProjectile script = proj.GetComponent<HomingProjectile>();
 
-                // YENİLİK: Settings məlumatlarını raketə göndəririk
+                // Raketə konkret hədəfi veririk
                 script.Initialize(lockedTarget.transform, lockedTarget.targetType, settings);
             }
         }
+        // 2. HƏDƏF YOXDURSA (Dumb Fire / Kor Atəş) - YENİ HİSSƏ
         else
         {
-            Debug.Log("No target locked!");
+            // Hədəf yoxdursa, avtomatik "Missile" (Raket) atırıq (Default silah)
+            // Çünki boşluğa Package atmaq mənasızdır, amma raket atmaq olar.
+            GameObject proj = Instantiate(missilePrefab, firePoint.position, firePoint.rotation);
+            HomingProjectile script = proj.GetComponent<HomingProjectile>();
+
+            // initialize funksiyasına hədəf yerinə 'null' göndəririk.
+            // Bu zaman raket düz uçub partlayacaq.
+            script.Initialize(null, TargetType.Enemy, settings);
         }
     }
 }

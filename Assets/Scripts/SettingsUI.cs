@@ -8,6 +8,11 @@ public class DebugUIManager : MonoBehaviour
     public ShipSettings settings;
     public GameObject mainSettingsPanel;
 
+    [Header("Flight Mode")]
+    public Toggle flightModeToggle; // UI-dakı Toggle-ı bura atarsan
+    public Toggle invertToggle; // UI-dakı Toggle-ı bura atarsan
+    public ShipController shipController; // Gəmini bura atarsan
+
     [Header("Sub-Panels")]
     public GameObject movePanel;    // 1. Tab
     public GameObject boostPanel;   // 2. Tab
@@ -130,7 +135,30 @@ public class DebugUIManager : MonoBehaviour
     void Start()
     {
         if (settings == null) return;
+        if (flightModeToggle != null && shipController != null)
+        {
+            // 1. Başlanğıc vəziyyəti uyğunlaşdır
+            flightModeToggle.isOn = shipController.enableVertical;
 
+            // 2. Toggle dəyişəndə funksiyanı çağır (Listener əlavə et)
+            flightModeToggle.onValueChanged.AddListener((val) =>
+            {
+                shipController.SetVerticalMode(val);
+                Debug.Log("Flight Mode: " + val); // Yoxlamaq üçün
+            });
+        }
+        if (invertToggle != null && shipController != null)
+        {
+            // 1. Başlanğıc vəziyyəti uyğunlaşdır
+            invertToggle.isOn = shipController.enableVertical;
+
+            // 2. Toggle dəyişəndə funksiyanı çağır (Listener əlavə et)
+            invertToggle.onValueChanged.AddListener((val) =>
+            {
+                shipController.SetInvertedMode(val);
+                Debug.Log("Flight Mode: " + val); // Yoxlamaq üçün
+            });
+        }
         SaveOriginalDefaults();
         mainSettingsPanel.SetActive(false);
         LoadSettingsFromMemory();

@@ -40,6 +40,6 @@ public class GameManager : MonoBehaviour
     void UpdateScoreUI()
     {
         if (scoreText != null)
-            scoreText.text = currentScore.ToString("0000"); // 0000 formatında (məs: 0150)
+            scoreText.text = currentScore.ToString(); // 0000 formatında (məs: 0150)
     }
 }
