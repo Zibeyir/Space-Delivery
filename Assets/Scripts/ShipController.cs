@@ -187,10 +187,10 @@ public class ShipController : MonoBehaviour
         if (planePozision == null) return;
         Distance = Vector3.Distance(transform.position, planePozision.position);
 
-        if (Distance > 5000f)
-        {
-            transform.position = planePozision.position;
-            transform.rotation = Quaternion.identity;
-        }
+        //if (Distance > 5000f)
+        //{
+        //    transform.position = planePozision.position;
+        //    transform.rotation = Quaternion.identity;
+        //}
     }
 }
