@@ -1,0 +1,3 @@
+[submodule "Assets/MyUI_Library"]
+	path = Assets/MyUI_Library
+	url = https://github.com/Zibeyir/UI_Library.git
